@@ -13,6 +13,7 @@ and the change to its explanation are one commit and one review. This page is th
 |---|---|
 | [SMART on FHIR with OpenMRS](https://github.com/mherman22/openmrs-distro-smartonfhir/blob/main/docs/smart-on-fhir-with-openmrs.md) | What SMART solves, which component answers which question, why the launch shows no login page, what the scopes mean, and what is not finished. Read this first. |
 | [README](https://github.com/mherman22/openmrs-distro-smartonfhir/blob/main/README.md) | `docker compose up -d`, what a first run needs from you, and how every piece is configured. |
+| [Adding a SMART app](https://github.com/mherman22/openmrs-distro-smartonfhir/blob/main/docs/adding-a-smart-app.md) | The task most people arrive wanting: register a client with Keycloak, declare the app in five variables, check the server took it, launch it, and what each refusal message means. |
 
 ## The launches, photographed
 
@@ -31,9 +32,12 @@ actually produced — credentials redacted, shape kept.
 - **Why is there no Keycloak login page?** Authentication happens during the launch, not at OpenMRS
   login. Keycloak delegates to OpenMRS, which reads its own session cookie and signs an assertion. Take
   the cookie away and Keycloak asks for a password.
-- **How is the module configured?** `backend/smart-oauth2.json`, with `smart.*` runtime properties
-  overriding it key by key. The launch secret is the exception and stays in `.env`, because it is a
-  secret and this repository is public.
+- **How is the module configured?** Entirely by `OMRS_EXTRA_SMART_*` variables in `docker-compose.yml`,
+  which the image turns into `smart.*` runtime properties. There are no configuration files: the
+  authorization server, the launch secret and the launchable apps are all properties. The secret stays
+  in `.env` rather than in the compose file, because this repository is public.
+- **How do I add an app?** Five variables and a container recreate — see *Adding a SMART app* above.
+  `{openmrs}/ms/smartApps` then shows an administrator what registered and what was refused.
 - **Why are the scopes not enforced?** fhir2 offers no supported way for another module to contribute a
   HAPI interceptor. The prerequisite — a token that names its patient — is in place.
 - **The launch button is missing.** The frontend module has to be *in the app shell*, which is decided
